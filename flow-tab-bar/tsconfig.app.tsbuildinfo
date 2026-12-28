@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/content.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/flowtabbar.tsx","./src/components/icons.tsx","./src/lib/engine.ts","./src/lib/fonts.ts","./src/lib/geometry.ts","./src/lib/math.ts","./src/lib/scene.ts","./src/lib/shaders.ts","./src/lib/timeline.ts"],"version":"6.0.2"}
