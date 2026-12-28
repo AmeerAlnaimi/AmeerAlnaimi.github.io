@@ -127,7 +127,8 @@
       left: 0;
       pointer-events: none;
       z-index: 9999;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0);
+      will-change: transform;
       transition: width .2s, height .2s, background .2s;
       mix-blend-mode: difference;
     }
@@ -142,9 +143,9 @@
       left: 0;
       pointer-events: none;
       z-index: 9998;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0);
       opacity: 0.5;
-      transition: left .1s ease, top .1s ease;
+      will-change: transform;
     }
 
     #cursor.hover {
@@ -949,12 +950,17 @@
     /* Controls the size of the logo inside the floppy text banner */
     .floppy-logo {
       width: 180px;
-      /* Adjust this size so it matches your pixel text nicely */
       height: 50px;
       object-fit: contain;
     }
 
 
+
+    .floppy-logo.council-logo {
+      width: 56px;
+      height: 40px;
+      flex: 0 0 56px;
+    }
 
     .floppy-bottom {
       background: linear-gradient(145deg, #3A3030, #252020);
@@ -1778,7 +1784,22 @@
         </div>
 
       </div>
-    </div>
+      <div style="width: 226px; margin: 0 auto;">
+        <div class="floppy reveal" onclick="openModal('proj2')">
+          <div class="floppy-body">
+            <div class="floppy-glow"></div>
+            <div class="floppy-label">
+              <div class="floppy-type">12½ HD</div>
+              <div class="floppy-title-wrap"><img src="Student Council Logo (Transparent).png" alt="Cascouncil.com student council logo" class="floppy-logo council-logo" /><h3>Cascouncil.com</h3></div>
+              <div style="font-size:.6rem;color:var(--faded-blue);margin-top:.2rem">Student Council Hub</div>
+              <div class="floppy-size">Student project</div>
+            </div>
+            <div class="floppy-metal"></div>
+            <div class="floppy-hole"></div>
+          </div>
+          <div class="floppy-bottom"></div>
+        </div>
+      </div>    </div>
   </section>
   <!-- PROJECT MODAL -->
   <div class="disk-modal" id="proj1">
@@ -1798,6 +1819,18 @@
   </div>
 
 
+  <div class="disk-modal" id="proj2">
+    <div class="disk-modal-inner">
+      <button class="modal-close" onclick="closeModal('proj2')">× CLOSE</button>
+      <div class="modal-title">Cascouncil.com</div>
+      <p class="modal-desc">A student council hub for City American School, sharing club information, supporting student welfare, and giving students a transparent way to share suggestions and concerns.</p>
+      <div class="modal-stack">
+        <span class="modal-tag">Student Council</span><span class="modal-tag">Community</span>
+      </div>
+      <span class="modal-link" aria-label="Live site coming soon">LIVE SITE — COMING SOON...</span>
+      <a href="https://github.com/AmeerAlnaimi/cas-student-council" class="modal-link" target="_blank" rel="noopener noreferrer">GITHUB ?</a>
+    </div>
+  </div>
   <!-- CONTACT -->
   <section id="contact">
     <div class="section-label reveal">04 / CONTACT.MSG</div>
@@ -1885,14 +1918,22 @@
     const cur = document.getElementById('cursor');
     const trail = document.getElementById('cursor-trail');
     let mx = 0, my = 0, tx = 0, ty = 0;
+    let cursorReady = false;
     document.addEventListener('mousemove', e => {
       mx = e.clientX; my = e.clientY;
-      cur.style.left = mx + 'px'; cur.style.top = my + 'px';
-    });
-    setInterval(() => {
-      tx += (mx - tx) * .12; ty += (my - ty) * .12;
-      trail.style.left = tx + 'px'; trail.style.top = ty + 'px';
-    }, 16);
+      if (!cursorReady) {
+        tx = mx; ty = my;
+        cursorReady = true;
+      }
+      cur.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+    }, { passive: true });
+    function animateCursor() {
+      tx += (mx - tx) * .18;
+      ty += (my - ty) * .18;
+      trail.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
+      requestAnimationFrame(animateCursor);
+    }
+    requestAnimationFrame(animateCursor);
     document.querySelectorAll('a,button,.floppy,.tv-knob').forEach(el => {
       el.addEventListener('mouseenter', () => cur.classList.add('hover'));
       el.addEventListener('mouseleave', () => cur.classList.remove('hover'));
